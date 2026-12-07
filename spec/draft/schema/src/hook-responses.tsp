@@ -54,6 +54,13 @@ model HookResponse<TVerdict> {
 @summary("Agent Hooks agent_startup response")
 model AgentStartupHookResponse is HookResponse<NonTransformVerdict>;
 
+// Example: [allow](../examples/BeforeSkillLoadHookResponse/allow.json)
+// Example: [deny](../examples/BeforeSkillLoadHookResponse/deny.json)
+/** before_skill_load response: transforms are forbidden. */
+@jsonSchema
+@summary("Agent Hooks before_skill_load response")
+model BeforeSkillLoadHookResponse is HookResponse<NonTransformVerdict>;
+
 // Example: [allow](../examples/InputHookResponse/allow.json)
 // Example: [deny](../examples/InputHookResponse/deny.json)
 // Example: [transform](../examples/InputHookResponse/transform.json)

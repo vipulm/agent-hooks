@@ -157,7 +157,7 @@ public sealed partial class HookEmitter
         var state = (JsonObject)request.DeepClone();
         var point = Points.Parse(state["interception_point"]);
         var active = point is { } p ? _bindings.Where(b => b.Points?.Contains(p) ?? true).ToArray() : [];
-        var problem = point is { } q ? RequestProblem(state, q) : "$.interception_point: missing or not one of the eight closed values (see spec §4)";
+        var problem = point is { } q ? RequestProblem(state, q) : "$.interception_point: missing or not one of the nine closed values (see spec §4)";
         string? inputIdentity = null;
         Outcome? outcome = problem is null ? null : Outcome.Synthesized(HostErrors.ContextInvalid, problem);
         if (outcome is null)

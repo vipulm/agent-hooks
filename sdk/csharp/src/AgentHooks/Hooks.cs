@@ -18,11 +18,12 @@ namespace AgentHooks;
 public sealed record HookCall(Draft.InterceptionPoint Point, JsonObject Request, TimeSpan Timeout)
 {
     private static readonly string[] AgentStartupTargetPath = ["agent_init"];
+    private static readonly string[] BeforeSkillLoadTargetPath = ["skill"];
     private static readonly string[] AgentShutdownTargetPath = ["summary"];
 
     /// <summary>
     /// Resolves this point's specification-defined target payload from <see cref="Request" />
-    /// (<c>agent_init</c>, <c>input</c>, <c>messages</c>, <c>response</c>, <c>tool_call.args</c>,
+    /// (<c>agent_init</c>, <c>skill</c>, <c>input</c>, <c>messages</c>, <c>response</c>, <c>tool_call.args</c>,
     /// <c>tool_result.value</c>, <c>output</c>, or <c>summary</c>).
     /// </summary>
     /// <param name="target">
@@ -44,6 +45,8 @@ public sealed record HookCall(Draft.InterceptionPoint Point, JsonObject Request,
             path = transformTarget.Path;
         else if (Point == Draft.InterceptionPoint.AgentStartup)
             path = AgentStartupTargetPath;
+        else if (Point == Draft.InterceptionPoint.BeforeSkillLoad)
+            path = BeforeSkillLoadTargetPath;
         else if (Point == Draft.InterceptionPoint.AgentShutdown)
             path = AgentShutdownTargetPath;
         else

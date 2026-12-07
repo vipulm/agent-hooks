@@ -128,6 +128,7 @@ internal static class LegacyTarget
     public static string[]? Path(JsonNode? request) => Points.Parse(request?["interception_point"]) switch
     {
         Draft.InterceptionPoint.AgentStartup => ["agent_init"],
+        Draft.InterceptionPoint.BeforeSkillLoad => ["skill"],
         Draft.InterceptionPoint.AgentShutdown => ["summary"],
         { } point => Points.TransformTarget(point)?.Path,
         null => null,

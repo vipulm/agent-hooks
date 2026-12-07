@@ -21,7 +21,8 @@ public sealed partial class HookEmitterBuilder
     /// <exception cref="ArgumentOutOfRangeException"><see cref="BindingOptions.Timeout" /> is neither positive nor <see cref="Timeout.InfiniteTimeSpan" />.</exception>
     /// <remarks>
     /// One typed binding is added per implemented interface in specification order:
-    /// <see cref="Draft.InterceptionPoint.AgentStartup" />, <see cref="Draft.InterceptionPoint.Input" />,
+    /// <see cref="Draft.InterceptionPoint.AgentStartup" />, <see cref="Draft.InterceptionPoint.BeforeSkillLoad" />,
+    /// <see cref="Draft.InterceptionPoint.Input" />,
     /// <see cref="Draft.InterceptionPoint.PreModelCall" />, <see cref="Draft.InterceptionPoint.PostModelCall" />,
     /// <see cref="Draft.InterceptionPoint.PreToolCall" />, <see cref="Draft.InterceptionPoint.PostToolCall" />,
     /// <see cref="Draft.InterceptionPoint.Output" />, and <see cref="Draft.InterceptionPoint.AgentShutdown" />.
@@ -29,11 +30,12 @@ public sealed partial class HookEmitterBuilder
     public HookEmitterBuilder AddHook(object hook, BindingOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(hook);
-        if (hook is not (Draft.IAgentStartupHook or Draft.IInputHook or Draft.IPreModelCallHook or Draft.IPostModelCallHook
+        if (hook is not (Draft.IAgentStartupHook or Draft.IBeforeSkillLoadHook or Draft.IInputHook or Draft.IPreModelCallHook or Draft.IPostModelCallHook
             or Draft.IPreToolCallHook or Draft.IPostToolCallHook or Draft.IOutputHook or Draft.IAgentShutdownHook))
             throw new ArgumentException("The hook must implement at least one per-point hook interface.", nameof(hook));
 
         if (hook is Draft.IAgentStartupHook startup) OnAgentStartup(startup.OnAgentStartupAsync, options);
+        if (hook is Draft.IBeforeSkillLoadHook skillLoad) OnBeforeSkillLoad(skillLoad.OnBeforeSkillLoadAsync, options);
         if (hook is Draft.IInputHook input) OnInput(input.OnInputAsync, options);
         if (hook is Draft.IPreModelCallHook preModel) OnPreModelCall(preModel.OnPreModelCallAsync, options);
         if (hook is Draft.IPostModelCallHook postModel) OnPostModelCall(postModel.OnPostModelCallAsync, options);
@@ -46,8 +48,9 @@ public sealed partial class HookEmitterBuilder
 
     internal static IReadOnlyList<Draft.InterceptionPoint> ImplementedPoints(object hook)
     {
-        var points = new List<Draft.InterceptionPoint>(8);
+        var points = new List<Draft.InterceptionPoint>(9);
         if (hook is Draft.IAgentStartupHook) points.Add(Draft.InterceptionPoint.AgentStartup);
+        if (hook is Draft.IBeforeSkillLoadHook) points.Add(Draft.InterceptionPoint.BeforeSkillLoad);
         if (hook is Draft.IInputHook) points.Add(Draft.InterceptionPoint.Input);
         if (hook is Draft.IPreModelCallHook) points.Add(Draft.InterceptionPoint.PreModelCall);
         if (hook is Draft.IPostModelCallHook) points.Add(Draft.InterceptionPoint.PostModelCall);
@@ -66,6 +69,8 @@ public sealed partial class HookEmitterBuilder
         {
             Draft.InterceptionPoint.AgentStartup when hook is Draft.IAgentStartupHook h =>
                 ContractSerializer.Serialize(await h.OnAgentStartupAsync(ContractSerializer.Deserialize<Draft.AgentStartupRequest>(call.Request), cancellationToken)),
+            Draft.InterceptionPoint.BeforeSkillLoad when hook is Draft.IBeforeSkillLoadHook h =>
+                ContractSerializer.Serialize(await h.OnBeforeSkillLoadAsync(ContractSerializer.Deserialize<Draft.BeforeSkillLoadRequest>(call.Request), cancellationToken)),
             Draft.InterceptionPoint.Input when hook is Draft.IInputHook h =>
                 ContractSerializer.Serialize(await h.OnInputAsync(ContractSerializer.Deserialize<Draft.InputRequest>(call.Request), cancellationToken)),
             Draft.InterceptionPoint.PreModelCall when hook is Draft.IPreModelCallHook h =>

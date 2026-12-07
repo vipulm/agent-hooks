@@ -100,6 +100,16 @@ func (b *AgentContextBuilder) AgentStartup(toolsRegistered []string) AgentContex
 	return ctx
 }
 
+// BeforeSkillLoad builds the before_skill_load context for the exact resolved skill.
+func (b *AgentContextBuilder) BeforeSkillLoad(skill map[string]any, loadID string) AgentContext {
+	ctx := b.envelope(BeforeSkillLoad, skill)
+	ctx["skill"] = skill
+	if loadID != "" {
+		ctx["load_id"] = loadID
+	}
+	return ctx
+}
+
 // Input builds the input context (§4.2).
 func (b *AgentContextBuilder) Input(content any, role string) AgentContext {
 	inp := map[string]any{"content": content, "role": role}

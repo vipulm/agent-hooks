@@ -196,6 +196,7 @@ test("context targets equal their hook payloads, including optional-feature vari
     let payload;
     switch (context.interception_point) {
       case "agent_startup": payload = context.agent_init; break;
+      case "before_skill_load": payload = context.skill; break;
       case "input": payload = context.input; break;
       case "pre_model_call": payload = context.messages; break;
       case "post_model_call": payload = context.response; break;

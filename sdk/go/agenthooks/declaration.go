@@ -266,7 +266,7 @@ var floorPoints = []InterceptionPoint{AgentStartup, Input, Output, AgentShutdown
 
 // allPoints is every interception point in lifecycle order.
 var allPoints = []InterceptionPoint{
-	AgentStartup, Input, PreModelCall, PostModelCall,
+	AgentStartup, BeforeSkillLoad, Input, PreModelCall, PostModelCall,
 	PreToolCall, PostToolCall, Output, AgentShutdown,
 }
 

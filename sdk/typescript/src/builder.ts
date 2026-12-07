@@ -64,6 +64,14 @@ export class AgentContextBuilder {
     return ctx;
   }
 
+  /** Build a before_skill_load context for the exact resolved skill. */
+  beforeSkillLoad(skill: Record<string, JsonValue>, loadId?: string): AgentContext {
+    const ctx = this.envelope(InterceptionPoint.BeforeSkillLoad, skill);
+    ctx.skill = skill;
+    if (loadId !== undefined) ctx.load_id = loadId;
+    return ctx;
+  }
+
   input(content: JsonValue, role: "user" | "system" | "external" = "user"): AgentContext {
     const inp = { content, role };
     const ctx = this.envelope(InterceptionPoint.Input, inp);

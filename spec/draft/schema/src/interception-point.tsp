@@ -8,6 +8,7 @@ namespace AgentHooks;
 @jsonSchema
 enum InterceptionPoint {
   AgentStartup: "agent_startup",
+  BeforeSkillLoad: "before_skill_load",
   Input: "input",
   PreModelCall: "pre_model_call",
   PostModelCall: "post_model_call",

@@ -30,6 +30,26 @@ public interface IAgentStartupHook
 }
 
 /// <summary>
+/// Typed hook interface for the <see cref="InterceptionPoint.BeforeSkillLoad" /> (<c>before_skill_load</c>) interception
+/// point.
+/// </summary>
+public interface IBeforeSkillLoadHook
+{
+    /// <summary>
+    /// Evaluate a resolved skill before its content or bundled tools are loaded.
+    /// </summary>
+    /// <param name="request">The candidate request for this interception point.</param>
+    /// <param name="cancellationToken">A token that signals the operation should be canceled.</param>
+    /// <returns>
+    /// A task that resolves to the <see cref="BeforeSkillLoadHookResponse" />.
+    /// </returns>
+    Task<BeforeSkillLoadHookResponse> OnBeforeSkillLoadAsync(
+        BeforeSkillLoadRequest request,
+        CancellationToken cancellationToken = default
+    );
+}
+
+/// <summary>
 /// Typed hook interface for the <see cref="InterceptionPoint.Input" /> (<c>input</c>) interception point.
 /// </summary>
 public interface IInputHook
@@ -159,7 +179,7 @@ public interface IAgentShutdownHook
 /// <summary>
 /// Composite hook interface combining all per-point hook interfaces for interceptors that handle every interception point.
 /// </summary>
-public interface IInterceptor : IAgentStartupHook, IInputHook, IPreModelCallHook, IPostModelCallHook, IPreToolCallHook, IPostToolCallHook, IOutputHook, IAgentShutdownHook;
+public interface IInterceptor : IAgentStartupHook, IBeforeSkillLoadHook, IInputHook, IPreModelCallHook, IPostModelCallHook, IPreToolCallHook, IPostToolCallHook, IOutputHook, IAgentShutdownHook;
 
 /// <summary>
 /// Host-to-resolver consultation for a liftable deny (§9).

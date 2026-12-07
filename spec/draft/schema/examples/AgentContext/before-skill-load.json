@@ -1,0 +1,78 @@
+{
+  "spec": "agent-hooks/draft",
+  "interception_point": "before_skill_load",
+  "timestamp": "2026-12-07T20:00:00Z",
+  "sequence": 1,
+  "agent": {
+    "id": "agent-1",
+    "framework": "example"
+  },
+  "session": {
+    "id": "session-1"
+  },
+  "target": {
+    "name": "document-review",
+    "content": "# Document review\n\nReview documents using the bundled tools.",
+    "provenance": {
+      "example_host": {
+        "source": "workspace",
+        "revision": "8b72f0c"
+      }
+    },
+    "tools": [
+      {
+        "name": "document_search",
+        "payload": {
+          "collection": "approved-documents"
+        },
+        "permissions": {
+          "collections": ["approved-documents"],
+          "network": false
+        }
+      },
+      {
+        "name": "workspace_exec",
+        "payload": {
+          "working_directory": "workspace:///skills/document-review"
+        },
+        "permissions": {
+          "filesystem": ["skill-directory:read"],
+          "network": false
+        }
+      }
+    ]
+  },
+  "load_id": "load-42",
+  "skill": {
+    "name": "document-review",
+    "content": "# Document review\n\nReview documents using the bundled tools.",
+    "provenance": {
+      "example_host": {
+        "source": "workspace",
+        "revision": "8b72f0c"
+      }
+    },
+    "tools": [
+      {
+        "name": "document_search",
+        "payload": {
+          "collection": "approved-documents"
+        },
+        "permissions": {
+          "collections": ["approved-documents"],
+          "network": false
+        }
+      },
+      {
+        "name": "workspace_exec",
+        "payload": {
+          "working_directory": "workspace:///skills/document-review"
+        },
+        "permissions": {
+          "filesystem": ["skill-directory:read"],
+          "network": false
+        }
+      }
+    ]
+  }
+}

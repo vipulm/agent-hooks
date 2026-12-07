@@ -8,6 +8,37 @@ model AgentInit {
   tools_registered: string[];
 }
 
+/** One effective tool bundled with a skill being loaded. */
+model BundledSkillTool {
+  ...Record<never>;
+
+  @minLength(1)
+  name: string;
+
+  /** Complete resolved host payload/configuration for this tool. */
+  payload: JsonObject;
+
+  /** Complete effective permissions; {} explicitly means none. */
+  permissions: JsonObject;
+}
+
+/** The exact skill candidate the host is about to expose and load. */
+model SkillLoadCandidate {
+  ...Record<never>;
+
+  @minLength(1)
+  name: string;
+
+  /** Exact SKILL.md text about to be exposed to the agent. */
+  content: string;
+
+  /** Required host-defined provenance metadata. May be {} when unknown. */
+  provenance: JsonObject;
+
+  /** Complete effective bundled-tool inventory. Omission and [] mean none. */
+  tools?: BundledSkillTool[];
+}
+
 /** Who produced an input (§4.2). */
 enum InputRole {
   User: "user",
@@ -147,6 +178,14 @@ model AgentStartupContext {
   agent_init: AgentInit;
 }
 
+// Example: [before-skill-load.json](../examples/AgentContext/before-skill-load.json)
+/** The request at before_skill_load: skill is required. */
+model BeforeSkillLoadContext {
+  ...HooksRequest<InterceptionPoint.BeforeSkillLoad>;
+  load_id?: string;
+  skill: SkillLoadCandidate;
+}
+
 // Example: [input.json](../examples/AgentContext/input.json)
 /** The request at input: input is required (§4.2). */
 model InputContext {
@@ -217,6 +256,7 @@ model AgentShutdownContext {
 @jsonSchema
 union AgentContext {
   AgentStartupContext,
+  BeforeSkillLoadContext,
   InputContext,
   PreModelCallContext,
   PostModelCallContext,
@@ -235,6 +275,14 @@ model AgentStartupRequest {
     ...AgentInit;
     ...Record<never>;
   };
+}
+
+/** Candidate request at before_skill_load, with a closed required payload. */
+@jsonSchema
+@summary("Agent Hooks before_skill_load request")
+model BeforeSkillLoadRequest {
+  ...OmitProperties<BeforeSkillLoadContext, "skill">;
+  skill: SkillLoadCandidate;
 }
 
 /** Candidate request at input, with a closed required payload. */

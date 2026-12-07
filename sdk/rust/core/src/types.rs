@@ -192,6 +192,7 @@ pub fn validate_provider_name(name: &str) -> Result<(), (HostError, String)> {
 #[serde(rename_all = "snake_case")]
 pub enum InterceptionPoint {
     AgentStartup,
+    BeforeSkillLoad,
     Input,
     PreModelCall,
     PostModelCall,
@@ -206,6 +207,7 @@ impl InterceptionPoint {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::AgentStartup => "agent_startup",
+            Self::BeforeSkillLoad => "before_skill_load",
             Self::Input => "input",
             Self::PreModelCall => "pre_model_call",
             Self::PostModelCall => "post_model_call",
@@ -218,7 +220,10 @@ impl InterceptionPoint {
 
     /// Whether a `transform` verdict is permitted at this point (§3, §4.3).
     pub fn transform_permitted(self) -> bool {
-        !matches!(self, Self::AgentStartup | Self::AgentShutdown)
+        !matches!(
+            self,
+            Self::AgentStartup | Self::BeforeSkillLoad | Self::AgentShutdown
+        )
     }
 }
 

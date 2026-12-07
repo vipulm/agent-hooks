@@ -12,7 +12,8 @@
 > `spec` ([P-193](docs/proposals/P-193-host-declaration-spec-versioning.md)).
 
 Agent Hooks is the interception contract between an agent host and the
-controls that govern it. It fixes eight points in the agent loop, the
+controls that govern it. Released 0.1 fixes eight points in the agent loop;
+the working draft adds an optional ninth point for skill loading. The contract fixes the
 context the host hands over at each, the verdict a control returns, and
 what the host must do with that verdict. Any host (a framework, a
 runtime, a gateway) can expose the contract, and any control (a policy
@@ -20,7 +21,7 @@ engine, a content filter, a rate limiter, an approval gateway, an egress
 guard) can target it. Agent Hooks is not a policy engine: it carries no
 rules and makes no decisions of its own. It is not a sandbox: the host
 is trusted, interceptors run in-process with full data access, and the
-eight points do not promise complete mediation. It is a control plane,
+points do not promise complete mediation. It is a control plane,
 not a telemetry plane: every verdict binds the host, and passive
 observation is out of scope. See [SECURITY.md](SECURITY.md) and
 [spec §1.4](spec/0.1/AGENT-HOOKS-0.1.md#14-trust-model-and-non-goals).
@@ -37,6 +38,19 @@ observation is out of scope. See [SECURITY.md](SECURITY.md) and
 | `post_tool_call` | After each tool invocation | `tool_result.value` |
 | `output` | Before the final response leaves | `output` |
 | `agent_shutdown` | Once, at the end of the session | none |
+
+### Draft: `before_skill_load`
+
+[P-XXX](docs/proposals/P-XXX-before-skill-load.md) defines an optional
+`before_skill_load` interception point immediately before a host exposes a
+selected `SKILL.md` document or loads tools bundled with it. The proposed
+request carries the exact skill content, host-defined provenance, and the
+complete effective tool inventory with each tool's resolved payload and
+permissions. It permits allow or deny, but not transform.
+
+This point is implemented in the working draft schemas and SDK surface. It is
+not part of the released 0.1 contract; the table above remains the complete
+0.1 interception-point set.
 
 | Verdict | Host obligation |
 | --- | --- |

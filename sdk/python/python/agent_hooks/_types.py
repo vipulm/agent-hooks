@@ -79,6 +79,7 @@ class InterceptionPoint(str, Enum):
     """The closed set of agent lifecycle interception points (§3)."""
 
     AGENT_STARTUP = "agent_startup"
+    BEFORE_SKILL_LOAD = "before_skill_load"
     INPUT = "input"
     PRE_MODEL_CALL = "pre_model_call"
     POST_MODEL_CALL = "post_model_call"
@@ -90,7 +91,11 @@ class InterceptionPoint(str, Enum):
     @property
     def transform_permitted(self) -> bool:
         """Whether a ``transform`` verdict is permitted at this point (§3, §4.3)."""
-        return self not in {InterceptionPoint.AGENT_STARTUP, InterceptionPoint.AGENT_SHUTDOWN}
+        return self not in {
+            InterceptionPoint.AGENT_STARTUP,
+            InterceptionPoint.BEFORE_SKILL_LOAD,
+            InterceptionPoint.AGENT_SHUTDOWN,
+        }
 
     @property
     def is_pre(self) -> bool:

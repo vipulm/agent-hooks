@@ -4,6 +4,7 @@
     "type": "string",
     "enum": [
         "agent_startup",
+        "before_skill_load",
         "input",
         "pre_model_call",
         "post_model_call",

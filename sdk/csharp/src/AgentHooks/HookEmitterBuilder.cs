@@ -79,6 +79,16 @@ public sealed partial class HookEmitterBuilder
     public HookEmitterBuilder OnAgentStartup(Func<Draft.AgentStartupRequest, CancellationToken, Task<Draft.AgentStartupHookResponse>> handler, BindingOptions? options = null) =>
         Typed(Draft.InterceptionPoint.AgentStartup, handler, options);
 
+    /// <summary>Binds a typed handler at <see cref="Draft.InterceptionPoint.BeforeSkillLoad" />.</summary>
+    /// <param name="handler">The typed handler delegate.</param>
+    /// <param name="options">Optional per-binding settings.</param>
+    /// <returns>This builder instance for fluent chaining.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="handler" /> is <see langword="null" />.</exception>
+    /// <exception cref="ArgumentException"><see cref="BindingOptions.Name" /> is empty or exceeds 128 UTF-8 bytes.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><see cref="BindingOptions.Timeout" /> is neither positive nor <see cref="Timeout.InfiniteTimeSpan" />.</exception>
+    public HookEmitterBuilder OnBeforeSkillLoad(Func<Draft.BeforeSkillLoadRequest, CancellationToken, Task<Draft.BeforeSkillLoadHookResponse>> handler, BindingOptions? options = null) =>
+        Typed(Draft.InterceptionPoint.BeforeSkillLoad, handler, options);
+
     /// <summary>Binds a typed handler at <see cref="Draft.InterceptionPoint.Input" />.</summary>
     /// <param name="handler">The typed handler delegate.</param>
     /// <param name="options">Optional per-binding settings.</param>

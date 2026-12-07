@@ -53,6 +53,52 @@ public sealed partial class AgentStartupHookResponse
     }
 }
 
+public sealed partial class BeforeSkillLoadHookResponse
+{
+    /// <summary>
+    /// Creates a response that allows the action.
+    /// </summary>
+    /// <returns>
+    /// A new <see cref="BeforeSkillLoadHookResponse" /> carrying an <see cref="AllowVerdict" />.
+    /// </returns>
+    public static BeforeSkillLoadHookResponse Allow() => new() { Verdict = new AllowVerdict() };
+
+    /// <summary>
+    /// Creates a response that denies the action.
+    /// </summary>
+    /// <param name="reason">Machine-readable reason identifier.</param>
+    /// <param name="message">Optional human-readable text for the caller.</param>
+    /// <returns>
+    /// A new <see cref="BeforeSkillLoadHookResponse" /> carrying a <see cref="DenyVerdict" />.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="reason" /> is <see langword="null" />.</exception>
+    public static BeforeSkillLoadHookResponse Deny(string reason, string? message = null)
+    {
+        ArgumentNullException.ThrowIfNull(reason);
+        return new() { Verdict = new DenyVerdict { Reason = reason, Message = message } };
+    }
+
+    /// <summary>
+    /// Creates a response that denies the action as liftable by the approval seam (§9).
+    /// </summary>
+    /// <param name="reason">Machine-readable reason identifier.</param>
+    /// <param name="message">Optional human-readable text for the caller.</param>
+    /// <param name="approval">Optional approver-facing metadata; defaults to an empty <see cref="JsonObject" /> when <see langword="null" />.</param>
+    /// <returns>
+    /// A new <see cref="BeforeSkillLoadHookResponse" /> carrying a liftable <see cref="DenyVerdict" />.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="reason" /> is <see langword="null" />.</exception>
+    public static BeforeSkillLoadHookResponse Escalate(
+        string reason,
+        string? message = null,
+        JsonObject? approval = null
+    )
+    {
+        ArgumentNullException.ThrowIfNull(reason);
+        return new() { Verdict = new DenyVerdict { Reason = reason, Message = message, Approval = approval ?? new JsonObject() } };
+    }
+}
+
 public sealed partial class InputHookResponse
 {
     /// <summary>

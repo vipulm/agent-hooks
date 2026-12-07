@@ -111,6 +111,118 @@ public sealed class AgentInit
 }
 
 /// <summary>
+/// Candidate request at before_skill_load, with a closed required payload.
+/// </summary>
+public sealed class BeforeSkillLoadRequest
+{
+    /// <summary>
+    /// This version's wire string (§4.1). A released version's contexts
+    /// carry that version's own string, agent-hooks/&lt;major&gt;.&lt;minor&gt;.
+    /// </summary>
+    /// <exception cref="JsonException">The assigned value does not equal <c>agent-hooks/draft</c>.</exception>
+    [JsonPropertyName("spec")]
+    [JsonRequired]
+    public string Spec
+    {
+        get { return "agent-hooks/draft"; }
+        set { if (value != "agent-hooks/draft") throw new JsonException("Expected spec = agent-hooks/draft."); }
+    }
+
+    [JsonPropertyName("timestamp")]
+    [JsonConverter(typeof(DateTimeJsonConverter))]
+    public required DateTimeOffset Timestamp { get; set; }
+
+    /// <summary>
+    /// Correlation identifiers; not authentication or authorization evidence.
+    /// </summary>
+    [JsonPropertyName("trace")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ContextMetadataTrace? Trace { get; set; }
+
+    /// <summary>
+    /// Gets or sets the fixed wire literal <c>interception_point</c> value (<c>before_skill_load</c>).
+    /// </summary>
+    /// <exception cref="JsonException">The assigned value does not equal <c>before_skill_load</c>.</exception>
+    [JsonPropertyName("interception_point")]
+    [JsonRequired]
+    public InterceptionPoint InterceptionPoint
+    {
+        get { return InterceptionPoint.BeforeSkillLoad; }
+        set {
+            if (value != InterceptionPoint.BeforeSkillLoad) throw new JsonException("Expected interception_point = before_skill_load.");
+        }
+    }
+
+    [JsonPropertyName("extensions")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Extensions? Extensions { get; set; }
+
+    [JsonPropertyName("load_id")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? LoadId { get; set; }
+
+    [JsonPropertyName("skill")]
+    public required SkillLoadCandidate Skill { get; set; }
+
+    /// <summary>
+    /// Unmapped JSON extension members captured during deserialization and re-emitted on serialization.
+    /// </summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement> AdditionalProperties { get; set; } = new();
+}
+
+/// <summary>
+/// The exact skill candidate the host is about to expose and load.
+/// </summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed class SkillLoadCandidate
+{
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// Exact SKILL.md text about to be exposed to the agent.
+    /// </summary>
+    [JsonPropertyName("content")]
+    public required string Content { get; set; }
+
+    /// <summary>
+    /// Required host-defined provenance metadata. May be {} when unknown.
+    /// </summary>
+    [JsonPropertyName("provenance")]
+    public required JsonObject Provenance { get; set; }
+
+    /// <summary>
+    /// Complete effective bundled-tool inventory. Omission and [] mean none.
+    /// </summary>
+    [JsonPropertyName("tools")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BundledSkillTool[]? Tools { get; set; }
+}
+
+/// <summary>
+/// One effective tool bundled with a skill being loaded.
+/// </summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed class BundledSkillTool
+{
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// Complete resolved host payload/configuration for this tool.
+    /// </summary>
+    [JsonPropertyName("payload")]
+    public required JsonObject Payload { get; set; }
+
+    /// <summary>
+    /// Complete effective permissions; {} explicitly means none.
+    /// </summary>
+    [JsonPropertyName("permissions")]
+    public required JsonObject Permissions { get; set; }
+}
+
+/// <summary>
 /// Candidate request at input, with a closed required payload.
 /// </summary>
 public sealed class InputRequest
@@ -970,6 +1082,20 @@ public sealed class DenyVerdict : NonTransformVerdict, InputHookResponseVerdict,
 }
 
 /// <summary>
+/// before_skill_load response: transforms are forbidden.
+/// </summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed partial class BeforeSkillLoadHookResponse
+{
+    [JsonPropertyName("verdict")]
+    public required NonTransformVerdict Verdict { get; set; }
+
+    [JsonPropertyName("extensions")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Extensions? Extensions { get; set; }
+}
+
+/// <summary>
 /// input response.
 /// </summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
@@ -1703,6 +1829,7 @@ internal sealed class AgentContextJsonConverter : DiscriminatedUnionJsonConverte
         new Dictionary<(JsonValueKind, string), Type>
         {
             [(JsonValueKind.String, "agent_startup")] = typeof(AgentStartupContext),
+            [(JsonValueKind.String, "before_skill_load")] = typeof(BeforeSkillLoadContext),
             [(JsonValueKind.String, "input")] = typeof(InputContext),
             [(JsonValueKind.String, "pre_model_call")] = typeof(PreModelCallContext),
             [(JsonValueKind.String, "post_model_call")] = typeof(PostModelCallContext),
@@ -1764,6 +1891,67 @@ public sealed class AgentStartupContext : AgentContext
 
     [JsonPropertyName("agent_init")]
     public required AgentInit AgentInit { get; set; }
+
+    /// <summary>
+    /// Unmapped JSON extension members captured during deserialization and re-emitted on serialization.
+    /// </summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement> AdditionalProperties { get; set; } = new();
+}
+
+/// <summary>
+/// The request at before_skill_load: skill is required.
+/// </summary>
+public sealed class BeforeSkillLoadContext : AgentContext
+{
+    /// <summary>
+    /// This version's wire string (§4.1). A released version's contexts
+    /// carry that version's own string, agent-hooks/&lt;major&gt;.&lt;minor&gt;.
+    /// </summary>
+    /// <exception cref="JsonException">The assigned value does not equal <c>agent-hooks/draft</c>.</exception>
+    [JsonPropertyName("spec")]
+    [JsonRequired]
+    public string Spec
+    {
+        get { return "agent-hooks/draft"; }
+        set { if (value != "agent-hooks/draft") throw new JsonException("Expected spec = agent-hooks/draft."); }
+    }
+
+    [JsonPropertyName("timestamp")]
+    [JsonConverter(typeof(DateTimeJsonConverter))]
+    public required DateTimeOffset Timestamp { get; set; }
+
+    /// <summary>
+    /// Correlation identifiers; not authentication or authorization evidence.
+    /// </summary>
+    [JsonPropertyName("trace")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ContextMetadataTrace? Trace { get; set; }
+
+    /// <summary>
+    /// Gets or sets the fixed wire literal <c>interception_point</c> value (<c>before_skill_load</c>).
+    /// </summary>
+    /// <exception cref="JsonException">The assigned value does not equal <c>before_skill_load</c>.</exception>
+    [JsonPropertyName("interception_point")]
+    [JsonRequired]
+    public InterceptionPoint InterceptionPoint
+    {
+        get { return InterceptionPoint.BeforeSkillLoad; }
+        set {
+            if (value != InterceptionPoint.BeforeSkillLoad) throw new JsonException("Expected interception_point = before_skill_load.");
+        }
+    }
+
+    [JsonPropertyName("extensions")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Extensions? Extensions { get; set; }
+
+    [JsonPropertyName("load_id")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? LoadId { get; set; }
+
+    [JsonPropertyName("skill")]
+    public required SkillLoadCandidate Skill { get; set; }
 
     /// <summary>
     /// Unmapped JSON extension members captured during deserialization and re-emitted on serialization.

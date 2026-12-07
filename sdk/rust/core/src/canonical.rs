@@ -152,6 +152,7 @@ const REQUIRED: &[Keep] = &[
 fn conditional_for(ip: &str) -> &'static [Keep] {
     match ip {
         "agent_startup" => &[("agent_init", Some(&["tools_registered"]))],
+        "before_skill_load" => &[("skill", None)],
         "input" => &[("input", Some(&["content", "role"]))],
         "pre_model_call" => &[("model", Some(&["id"])), ("messages", None)],
         "post_model_call" => &[
@@ -206,7 +207,7 @@ fn project_preimage(ctx: &AgentContext) -> Result<Value, (HostError, String)> {
 /// The context's `interception_point`, or a fail-closed error when it
 /// is absent or outside the closed §3 set.
 fn interception_point_str(ctx: &AgentContext) -> Result<&str, (HostError, String)> {
-    const POINTS: &[&str] = &[
+    const RELEASED_POINTS: &[&str] = &[
         "agent_startup",
         "input",
         "pre_model_call",
@@ -216,11 +217,27 @@ fn interception_point_str(ctx: &AgentContext) -> Result<&str, (HostError, String
         "output",
         "agent_shutdown",
     ];
+    const DRAFT_POINTS: &[&str] = &[
+        "agent_startup",
+        "before_skill_load",
+        "input",
+        "pre_model_call",
+        "post_model_call",
+        "pre_tool_call",
+        "post_tool_call",
+        "output",
+        "agent_shutdown",
+    ];
+    let points = if ctx.get("spec").and_then(Value::as_str) == Some("agent-hooks/draft") {
+        DRAFT_POINTS
+    } else {
+        RELEASED_POINTS
+    };
     match ctx.get("interception_point").and_then(Value::as_str) {
-        Some(ip) if POINTS.contains(&ip) => Ok(ip),
+        Some(ip) if points.contains(&ip) => Ok(ip),
         Some(_) => Err((
             HostError::ContextInvalid,
-            "$.interception_point: not one of the eight closed values (see spec §3)".into(),
+            "$.interception_point: not in the closed set for the selected spec version (see spec §3)".into(),
         )),
         None => Err((
             HostError::ContextInvalid,

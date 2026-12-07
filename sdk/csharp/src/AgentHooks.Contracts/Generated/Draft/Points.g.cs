@@ -108,6 +108,16 @@ public static class InterceptionPoints
         null
     );
 
+    private static readonly InterceptionPointMetadata _beforeSkillLoad = new(
+        InterceptionPoint.BeforeSkillLoad,
+        "before_skill_load",
+        "BeforeSkillLoadRequest",
+        "BeforeSkillLoadHookResponse",
+        typeof(BeforeSkillLoadRequest),
+        typeof(BeforeSkillLoadHookResponse),
+        null
+    );
+
     private static readonly InterceptionPointMetadata _input = new(
         InterceptionPoint.Input,
         "input",
@@ -184,6 +194,7 @@ public static class InterceptionPoints
     public static ImmutableArray<InterceptionPointMetadata> All { get; } =
         [
             _agentStartup,
+            _beforeSkillLoad,
             _input,
             _preModelCall,
             _postModelCall,
@@ -221,6 +232,7 @@ public static class InterceptionPoints
         metadata = point switch
         {
             InterceptionPoint.AgentStartup => _agentStartup,
+            InterceptionPoint.BeforeSkillLoad => _beforeSkillLoad,
             InterceptionPoint.Input => _input,
             InterceptionPoint.PreModelCall => _preModelCall,
             InterceptionPoint.PostModelCall => _postModelCall,
@@ -250,6 +262,7 @@ public static class InterceptionPoints
         metadata = wireName switch
         {
             "agent_startup" => _agentStartup,
+            "before_skill_load" => _beforeSkillLoad,
             "input" => _input,
             "pre_model_call" => _preModelCall,
             "post_model_call" => _postModelCall,

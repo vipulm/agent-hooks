@@ -123,7 +123,7 @@ not a security certification.
   granting it write access to every action the agent takes.
 - The approval resolver (§9) is inside the host process and is fully
   trusted by the host.
-- The eight interception points in §3 are the paths a conformant host
+- The nine interception points in §3 are the paths a conformant host
   wires. This specification does not claim complete mediation: a
   framework MAY expose code paths (direct tool execution, plugin
   hooks, background tasks) that do not reach any interception point,
@@ -144,7 +144,7 @@ not a security certification.
 | --- | --- |
 | **Host** | An agent framework, SDK, or runtime that executes an agent loop and dispatches to interceptors at each interception point. |
 | **Interceptor** | A component registered with the host that receives a `HooksRequest` and returns its matching `HooksResponse`. |
-| **Interception point** | One of the eight named lifecycle positions in §3. |
+| **Interception point** | One of the nine named lifecycle positions in §3. |
 | **`HooksRequest`** | The JSON payload the host constructs at an interception point per §4. |
 | **`HooksResponse`** | The JSON object an interceptor returns per §5, containing required `verdict` and optional `extensions`. |
 | **Verdict** | The decision content of a `HooksResponse`: `allow`, `deny`, or (where permitted) `transform`, with its decision metadata |
@@ -165,13 +165,14 @@ not a security certification.
 
 [Pure Specification]
 
-A host MUST emit the following eight interception points. The set is closed;
+A host emits from the following nine interception points. The set is closed;
 a host MUST NOT emit a `HooksRequest` whose `interception_point` is not one of
 these values.
 
 | `interception_point` | Position in the agent loop | Transformable request member | `transform` permitted |
 | --- | --- | --- | --- |
 | `agent_startup` | Once, before the first `input` of a session. | none | no |
+| `before_skill_load` | Once for each skill load attempt the consuming framework chooses to mediate, before exposing its `SKILL.md` content or loading bundled tools. | none | no |
 | `input` | On ingress of each external request into the session. | `input` | yes |
 | `pre_model_call` | Immediately before each model request is dispatched. | `messages` | yes |
 | `post_model_call` | Immediately after each model response is received. | `response` | yes |
@@ -188,13 +189,17 @@ Within a single session a host MUST emit interception points such that:
 
 1. `agent_startup` precedes every other interception point.
 2. `agent_shutdown` follows every other interception point.
-3. Each `input` precedes the `pre_model_call`, `pre_tool_call`, and `output`
+3. Every `before_skill_load` occurs after its complete skill candidate has
+   been resolved and before any of its content is exposed or any bundled tool
+   is initialized, registered, or executed. Skill load attempts MAY be
+   repeated or concurrent.
+4. Each `input` precedes the `pre_model_call`, `pre_tool_call`, and `output`
    hooks that result from it.
-4. Each `pre_model_call` is followed by exactly one corresponding
+5. Each `pre_model_call` is followed by exactly one corresponding
    `post_model_call` unless the model call is blocked per §6.
    `request_id` (§4.2), when present, is the pairing key; a host that
    emits concurrent model calls SHOULD populate it.
-5. Each `pre_tool_call` is followed by exactly one `post_tool_call` for the
+6. Each `pre_tool_call` is followed by exactly one `post_tool_call` for the
    same `tool_call.id` unless the tool call is blocked per §6.
 
 A host that supports multi-turn sessions MAY emit multiple
@@ -210,6 +215,10 @@ A host that does not perform model calls (e.g., a pure tool router) MAY omit
 omit `pre_tool_call` and `post_tool_call`. Such a host MUST declare its omitted
 capabilities to the CTK per §13.2 and MUST still emit `agent_startup`, `input`,
 `output`, and `agent_shutdown`.
+
+Skill loading is framework-defined. A host MAY omit `before_skill_load`; a
+host that declares it in `surface.interception_points` MUST emit it for every
+skill load attempt that host mediates. It has no separate capability name.
 
 ---
 
@@ -238,7 +247,7 @@ Every `HooksRequest` MUST contain the following required core fields:
 | Field | Type | Constraint |
 | --- | --- | --- |
 | `spec` | string | MUST be `agent-hooks/draft`, this version's wire string. A released version's contexts carry its own, `agent-hooks/<major>.<minor>`; a host validates each context by the version it names. |
-| `interception_point` | string | MUST be one of the eight values in §3. |
+| `interception_point` | string | MUST be one of the nine values in §3. |
 | `timestamp` | `utcDateTime` | RFC 3339 UTC instant at which the host constructed the context. |
 
 The following well-known metadata fields are OPTIONAL at every interception
@@ -278,6 +287,43 @@ exposes the data; their absence is conformant.
 | Field | Type | Constraint |
 | --- | --- | --- |
 | `agent_init.tools_registered` | array of strings | List of tools registered for the agent. |
+
+#### `before_skill_load`
+
+```jsonc
+{
+  "load_id": "optional-host-correlation-id",
+  "skill": {
+    "name": "document-review",
+    "content": "# Document review\n...",
+    "provenance": { "example_host": { "source": "workspace" } },
+    "tools": [
+      {
+        "name": "document_search",
+        "payload": { "collection": "approved-documents" },
+        "permissions": { "network": false }
+      }
+    ]
+  }
+}
+```
+
+| Field | Type | Constraint |
+| --- | --- | --- |
+| `load_id` | string | OPTIONAL host correlation identifier. It has no security meaning and is excluded from the default identity projection. |
+| `skill.name` | non-empty string | Host-resolved skill name. |
+| `skill.content` | string | Exact `SKILL.md` text the host will expose. |
+| `skill.provenance` | object | REQUIRED open, host-defined provenance metadata. `{}` means none is available and does not imply trust. |
+| `skill.tools` | array | OPTIONAL complete effective bundled-tool inventory. Omission and `[]` both mean no tools; their request representations remain distinct. |
+| `skill.tools[].name` | non-empty string | Tool name. Names need not be unique. |
+| `skill.tools[].payload` | object | Complete resolved payload/configuration the host will use for this tool. |
+| `skill.tools[].permissions` | object | Complete effective per-tool permissions after defaults and policy. `{}` means no permissions. |
+
+After an allow or approved liftable deny, the host MUST load exactly the skill
+content, provenance, tool order, payloads, and permissions in this request. A
+change to any of those values requires a new `before_skill_load` emission. A
+deny prevents content exposure, marking the skill loaded, skill-code
+initialization, and bundled-tool registration or execution.
 
 #### `input`
 
@@ -480,6 +526,7 @@ hook-specific constraints in §5.2.
 | Interception point | HooksResponse type | Transform Verdict Supported|
 | --- | --- | --- |
 | `agent_startup` | `AgentStartupHookResponse` | no |
+| `before_skill_load` | `BeforeSkillLoadHookResponse` | no |
 | `input` | `InputHookResponse` |  yes |
 | `pre_model_call` | `PreModelHookResponse` | yes |
 | `post_model_call` | `PostModelHookResponse` | yes |
@@ -596,7 +643,8 @@ A Transform Verdict is when `decision == "transform"`. Transform Verdicts MUST c
 | `post_tool_call` | `{ "value": <any JSON> }` | `tool_result.value` |
 | `output` | `{ "output": <Output> }` | `output`, including `content` |
 
-A Transform Verdict MUST NOT be returned for the `interception points` `agent_startup` and `agent_shutdown`.
+A Transform Verdict MUST NOT be returned for the interception points
+`agent_startup`, `before_skill_load`, and `agent_shutdown`.
 
 The replacement types are the corresponding request member types in §4. For
 example, this is a complete `pre_tool_call` response:
@@ -1757,7 +1805,8 @@ where:
   the nested subfield whitelists (`model.{id}`, `tool_call.{id,name,args}`,
   `tool_result.{value,is_error}`,
   `response.{content,tool_calls,finish_reason}`, `input.{content,role}`,
-  `agent_init.{tools_registered}`, `output.{content}`,
+  `agent_init.{tools_registered}`, the complete `skill` object at
+  `before_skill_load`, `output.{content}`,
   `summary.{reason}`). All other members — optional and namespaced
   fields and nested optional subfields such as `tool_result.duration_ms`
   or `tool_call.content_hash` — are excluded, so adding optional data

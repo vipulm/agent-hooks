@@ -98,6 +98,19 @@ class AgentContextBuilder:
         ctx["agent_init"] = agent_init
         return ctx
 
+    def before_skill_load(
+        self,
+        *,
+        skill: dict[str, Any],
+        load_id: str | None = None,
+    ) -> AgentContext:
+        """Build a ``before_skill_load`` context for the exact resolved skill."""
+        ctx = self._envelope(InterceptionPoint.BEFORE_SKILL_LOAD, skill)
+        ctx["skill"] = skill
+        if load_id is not None:
+            ctx["load_id"] = load_id
+        return ctx
+
     def input(self, *, content: Any, role: str = "user", **extra: Any) -> AgentContext:
         inp = {"content": content, "role": role, **extra}
         ctx = self._envelope(InterceptionPoint.INPUT, inp)

@@ -233,6 +233,7 @@ internal sealed class HostWarningReasonJsonConverter : StringEnumJsonConverter<H
 public enum InterceptionPoint
 {
     AgentStartup,
+    BeforeSkillLoad,
     Input,
     PreModelCall,
     PostModelCall,
@@ -259,6 +260,7 @@ public static class InterceptionPointExtensions
         value switch
         {
             InterceptionPoint.AgentStartup => "agent_startup",
+            InterceptionPoint.BeforeSkillLoad => "before_skill_load",
             InterceptionPoint.Input => "input",
             InterceptionPoint.PreModelCall => "pre_model_call",
             InterceptionPoint.PostModelCall => "post_model_call",
@@ -282,6 +284,7 @@ public static class InterceptionPointExtensions
         InterceptionPoint? parsed = wire switch
         {
             "agent_startup" => InterceptionPoint.AgentStartup,
+            "before_skill_load" => InterceptionPoint.BeforeSkillLoad,
             "input" => InterceptionPoint.Input,
             "pre_model_call" => InterceptionPoint.PreModelCall,
             "post_model_call" => InterceptionPoint.PostModelCall,

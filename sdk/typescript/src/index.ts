@@ -59,6 +59,7 @@ export type JsonValue =
 /** The closed set of agent lifecycle interception points (§3). */
 export const InterceptionPoint = Object.freeze({
   AgentStartup: "agent_startup",
+  BeforeSkillLoad: "before_skill_load",
   Input: "input",
   PreModelCall: "pre_model_call",
   PostModelCall: "post_model_call",
@@ -71,7 +72,9 @@ export type InterceptionPoint = (typeof InterceptionPoint)[keyof typeof Intercep
 
 /** Whether a `transform` verdict is permitted at `hp` (§3, §4.3). */
 export function transformPermitted(hp: InterceptionPoint): boolean {
-  return hp !== InterceptionPoint.AgentStartup && hp !== InterceptionPoint.AgentShutdown;
+  return hp !== InterceptionPoint.AgentStartup &&
+    hp !== InterceptionPoint.BeforeSkillLoad &&
+    hp !== InterceptionPoint.AgentShutdown;
 }
 
 /** Verdict decision values (§5.1). Three, closed: `warn` is `allow` +

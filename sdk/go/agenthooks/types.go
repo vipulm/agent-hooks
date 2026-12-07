@@ -87,24 +87,25 @@ const ResolvedByApproval = "approval"
 // resolver failure, or echo violation).
 const ResolvedByRejection = "rejection"
 
-// InterceptionPoint is one of the eight agent lifecycle interception points (§3).
+// InterceptionPoint is one of the nine agent lifecycle interception points (§3).
 type InterceptionPoint string
 
 const (
-	AgentStartup  InterceptionPoint = "agent_startup"
-	Input         InterceptionPoint = "input"
-	PreModelCall  InterceptionPoint = "pre_model_call"
-	PostModelCall InterceptionPoint = "post_model_call"
-	PreToolCall   InterceptionPoint = "pre_tool_call"
-	PostToolCall  InterceptionPoint = "post_tool_call"
-	Output        InterceptionPoint = "output"
-	AgentShutdown InterceptionPoint = "agent_shutdown"
+	AgentStartup    InterceptionPoint = "agent_startup"
+	BeforeSkillLoad InterceptionPoint = "before_skill_load"
+	Input           InterceptionPoint = "input"
+	PreModelCall    InterceptionPoint = "pre_model_call"
+	PostModelCall   InterceptionPoint = "post_model_call"
+	PreToolCall     InterceptionPoint = "pre_tool_call"
+	PostToolCall    InterceptionPoint = "post_tool_call"
+	Output          InterceptionPoint = "output"
+	AgentShutdown   InterceptionPoint = "agent_shutdown"
 )
 
 // TransformPermitted reports whether a transform verdict is permitted at hp
 // (§3, §4.3).
 func (hp InterceptionPoint) TransformPermitted() bool {
-	return hp != AgentStartup && hp != AgentShutdown
+	return hp != AgentStartup && hp != BeforeSkillLoad && hp != AgentShutdown
 }
 
 // Decision is a verdict decision value (§5.1). Three, closed: what

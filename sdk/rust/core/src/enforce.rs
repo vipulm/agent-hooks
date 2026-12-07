@@ -25,6 +25,7 @@ impl FromStr for InterceptionPoint {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "agent_startup" => Ok(Self::AgentStartup),
+            "before_skill_load" => Ok(Self::BeforeSkillLoad),
             "input" => Ok(Self::Input),
             "pre_model_call" => Ok(Self::PreModelCall),
             "post_model_call" => Ok(Self::PostModelCall),
@@ -320,7 +321,9 @@ fn write_back_target(ip: InterceptionPoint, ctx: &mut AgentContext, transformed:
         InterceptionPoint::Output => {
             ctx.insert("output".into(), transformed.clone());
         }
-        InterceptionPoint::AgentStartup | InterceptionPoint::AgentShutdown => {}
+        InterceptionPoint::AgentStartup
+        | InterceptionPoint::BeforeSkillLoad
+        | InterceptionPoint::AgentShutdown => {}
     }
 }
 

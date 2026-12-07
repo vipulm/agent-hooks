@@ -6,6 +6,9 @@
             "$ref": "#/$defs/AgentStartupContext"
         },
         {
+            "$ref": "#/$defs/BeforeSkillLoadContext"
+        },
+        {
             "$ref": "#/$defs/InputContext"
         },
         {
@@ -72,6 +75,52 @@
                 "agent_init"
             ],
             "description": "The request at agent_startup: agent_init is required (§4.2)."
+        },
+        "BeforeSkillLoadContext": {
+            "type": "object",
+            "properties": {
+                "spec": {
+                    "type": "string",
+                    "const": "agent-hooks/draft",
+                    "description": "This version's wire string (§4.1). A released version's contexts\ncarry that version's own string, agent-hooks/<major>.<minor>."
+                },
+                "timestamp": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "trace": {
+                    "type": "object",
+                    "properties": {
+                        "trace_id": {
+                            "type": "string"
+                        },
+                        "span_id": {
+                            "type": "string"
+                        }
+                    },
+                    "description": "Correlation identifiers; not authentication or authorization evidence."
+                },
+                "interception_point": {
+                    "type": "string",
+                    "const": "before_skill_load"
+                },
+                "extensions": {
+                    "$ref": "#/$defs/Extensions"
+                },
+                "load_id": {
+                    "type": "string"
+                },
+                "skill": {
+                    "$ref": "#/$defs/SkillLoadCandidate"
+                }
+            },
+            "required": [
+                "spec",
+                "timestamp",
+                "interception_point",
+                "skill"
+            ],
+            "description": "The request at before_skill_load: skill is required."
         },
         "InputContext": {
             "type": "object",
@@ -428,6 +477,39 @@
             ],
             "description": "Conditional payload of agent_startup (§4.2)."
         },
+        "SkillLoadCandidate": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "content": {
+                    "type": "string",
+                    "description": "Exact SKILL.md text about to be exposed to the agent."
+                },
+                "provenance": {
+                    "$ref": "#/$defs/JsonObject",
+                    "description": "Required host-defined provenance metadata. May be {} when unknown."
+                },
+                "tools": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/BundledSkillTool"
+                    },
+                    "description": "Complete effective bundled-tool inventory. Omission and [] mean none."
+                }
+            },
+            "required": [
+                "name",
+                "content",
+                "provenance"
+            ],
+            "unevaluatedProperties": {
+                "not": {}
+            },
+            "description": "The exact skill candidate the host is about to expose and load."
+        },
         "Input": {
             "type": "object",
             "properties": {
@@ -605,6 +687,38 @@
             ],
             "description": "Conditional payload of agent_shutdown (§4.2)."
         },
+        "JsonObject": {
+            "type": "object",
+            "properties": {},
+            "unevaluatedProperties": {},
+            "description": "An open JSON object, not an arbitrary JSON value."
+        },
+        "BundledSkillTool": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "payload": {
+                    "$ref": "#/$defs/JsonObject",
+                    "description": "Complete resolved host payload/configuration for this tool."
+                },
+                "permissions": {
+                    "$ref": "#/$defs/JsonObject",
+                    "description": "Complete effective permissions; {} explicitly means none."
+                }
+            },
+            "required": [
+                "name",
+                "payload",
+                "permissions"
+            ],
+            "unevaluatedProperties": {
+                "not": {}
+            },
+            "description": "One effective tool bundled with a skill being loaded."
+        },
         "InputRole": {
             "type": "string",
             "enum": [
@@ -613,12 +727,6 @@
                 "external"
             ],
             "description": "Who produced an input (§4.2)."
-        },
-        "JsonObject": {
-            "type": "object",
-            "properties": {},
-            "unevaluatedProperties": {},
-            "description": "An open JSON object, not an arbitrary JSON value."
         },
         "ToolCallRequest": {
             "type": "object",

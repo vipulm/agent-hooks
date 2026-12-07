@@ -15,6 +15,9 @@ interface Interceptor {
   /** Evaluate agent_startup before the session's first input (§3, §4.2). */
   agentStartup(request: AgentStartupRequest): AgentStartupHookResponse;
 
+  /** Evaluate a resolved skill before its content or bundled tools are loaded. */
+  beforeSkillLoad(request: BeforeSkillLoadRequest): BeforeSkillLoadHookResponse;
+
   /** Evaluate input before it enters the agent loop (§3, §4.2). */
   input(request: InputRequest): InputHookResponse;
 

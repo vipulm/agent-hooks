@@ -123,6 +123,16 @@ impl AgentContextBuilder {
         ctx
     }
 
+    /// Build a `before_skill_load` context for the exact resolved skill.
+    pub fn before_skill_load(&mut self, skill: Value, load_id: Option<&str>) -> AgentContext {
+        let mut ctx = self.envelope(InterceptionPoint::BeforeSkillLoad, skill.clone());
+        ctx.insert("skill".into(), skill);
+        if let Some(load_id) = load_id {
+            ctx.insert("load_id".into(), json!(load_id));
+        }
+        ctx
+    }
+
     pub fn input(&mut self, content: Value, role: &str) -> AgentContext {
         let input = json!({ "content": content, "role": role });
         let mut ctx = self.envelope(InterceptionPoint::Input, input.clone());

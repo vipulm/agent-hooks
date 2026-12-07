@@ -100,8 +100,9 @@ pub const CAPABILITIES: &[&str] = &[
     "host_declaration",
 ];
 
-const ALL_POINTS: [InterceptionPoint; 8] = [
+const ALL_POINTS: [InterceptionPoint; 9] = [
     InterceptionPoint::AgentStartup,
+    InterceptionPoint::BeforeSkillLoad,
     InterceptionPoint::Input,
     InterceptionPoint::PreModelCall,
     InterceptionPoint::PostModelCall,
@@ -109,6 +110,27 @@ const ALL_POINTS: [InterceptionPoint; 8] = [
     InterceptionPoint::PostToolCall,
     InterceptionPoint::Output,
     InterceptionPoint::AgentShutdown,
+];
+const RELEASED_POINT_NAMES: &[&str] = &[
+    "agent_startup",
+    "input",
+    "pre_model_call",
+    "post_model_call",
+    "pre_tool_call",
+    "post_tool_call",
+    "output",
+    "agent_shutdown",
+];
+const DRAFT_POINT_NAMES: &[&str] = &[
+    "agent_startup",
+    "before_skill_load",
+    "input",
+    "pre_model_call",
+    "post_model_call",
+    "pre_tool_call",
+    "post_tool_call",
+    "output",
+    "agent_shutdown",
 ];
 const RESERVED_KIND_SEGMENTS: [&str; 2] = ["agent_hooks", "ctk"];
 
@@ -1772,6 +1794,11 @@ impl Fields {
 
 fn check_fields(doc: &Map<String, Value>, text: &str) -> Result<(), DeclarationError> {
     let mut f = Fields { out: Vec::new() };
+    let point_names = if doc.get("spec").and_then(Value::as_str) == Some("agent-hooks/draft") {
+        DRAFT_POINT_NAMES
+    } else {
+        RELEASED_POINT_NAMES
+    };
     f.string(doc.get("$schema"), "/$schema");
     if let Some(id) = f.string(doc.get("id"), "/id") {
         let mut chars = id.chars();
@@ -1890,15 +1917,17 @@ fn check_fields(doc: &Map<String, Value>, text: &str) -> Result<(), DeclarationE
         }
     }
     if let Some(surface) = f.object(doc.get("surface"), "/surface") {
-        let point_names = ALL_POINTS.map(|p| p.as_str());
         if let Some(points) = f.string_set(
             surface.get("interception_points"),
             "/surface/interception_points",
-            &point_names,
+            point_names,
             4,
         ) {
-            if points.len() > 8 {
-                f.bad("/surface/interception_points", "must list at most 8 points");
+            if points.len() > point_names.len() {
+                f.bad(
+                    "/surface/interception_points",
+                    format!("must list at most {} points", point_names.len()),
+                );
             }
         }
         f.string_set(
@@ -2005,7 +2034,7 @@ fn check_fields(doc: &Map<String, Value>, text: &str) -> Result<(), DeclarationE
                     ),
                     _ => {}
                 }
-                f.string_set(obj.get("at"), &ptr(&bp, "at"), &point_names_static(), 1);
+                f.string_set(obj.get("at"), &ptr(&bp, "at"), point_names, 1);
                 f.int_or_null(
                     obj.get("timeout_ms"),
                     &ptr(&bp, "timeout_ms"),
@@ -2051,10 +2080,6 @@ fn check_fields(doc: &Map<String, Value>, text: &str) -> Result<(), DeclarationE
 
 /// The closed `on_error` set (§6.3).
 const ON_ERROR_VALUES: &[&str] = &["deny", "continue"];
-
-fn point_names_static() -> [&'static str; 8] {
-    ALL_POINTS.map(|p| p.as_str())
-}
 
 /// Parse `agent-hooks-declaration/<major>.<minor>`.
 pub fn parse_declaration_version(s: &str) -> Option<(u64, u64)> {

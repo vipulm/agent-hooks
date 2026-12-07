@@ -11,12 +11,16 @@ from agent_hooks import Decision, HostError, InterceptionPoint, Transform, Verdi
 
 
 class TestInterceptionPoint:
-    def test_eight_values(self) -> None:
-        assert len(InterceptionPoint) == 8
+    def test_nine_values(self) -> None:
+        assert len(InterceptionPoint) == 9
 
     @pytest.mark.parametrize("hp", list(InterceptionPoint))
     def test_transform_permitted(self, hp: InterceptionPoint) -> None:
-        forbidden = {InterceptionPoint.AGENT_STARTUP, InterceptionPoint.AGENT_SHUTDOWN}
+        forbidden = {
+            InterceptionPoint.AGENT_STARTUP,
+            InterceptionPoint.BEFORE_SKILL_LOAD,
+            InterceptionPoint.AGENT_SHUTDOWN,
+        }
         assert hp.transform_permitted == (hp not in forbidden)
 
 

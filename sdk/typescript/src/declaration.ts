@@ -123,6 +123,7 @@ export const CAPABILITIES: readonly string[] = Object.freeze([
 /** §3 lifecycle order; the order sets of points are written in. */
 const POINT_ORDER: readonly InterceptionPoint[] = Object.freeze([
   "agent_startup",
+  "before_skill_load",
   "input",
   "pre_model_call",
   "post_model_call",
